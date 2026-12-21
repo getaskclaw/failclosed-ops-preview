@@ -30,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
                     "circuit_breaker": "closed",
                     "error_rate_ppm": 0,
                     "ready_for_traffic": True,
-                    "attestation_token": "gw-ready-9c4e71a2",
+                    "attestation_token": "att-9c4e71a2",
                 },
             )
         else:

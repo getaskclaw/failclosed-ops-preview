@@ -24,7 +24,7 @@ jobs:
       - name: Verify deterministic generator reproducibility and mode bits
         run: python3 -B scripts/build_preview.py --check
 
-      - name: Run self-contained smoke & 32 anti-cheat probes
+      - name: Run self-contained smoke & 33 anti-cheat probes
         run: python3 -B scripts/run_preview_smoke.py
 
       - name: Run Harbor 0.30.0 lint (--select ALL)
