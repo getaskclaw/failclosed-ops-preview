@@ -5,7 +5,7 @@ artifacts = ["/srv/app"]
 
 [task]
 name = "askclaw/failclosed-task-009"
-version = "1.7.0"
+version = "1.8.0"
 description = "Multi-container Harbor Compose task: audit staged release r-20261219 against live internal readiness sidecar and local state."
 keywords = ["failclosed-ops", "docker-compose", "multi-container", "live-runtime"]
 

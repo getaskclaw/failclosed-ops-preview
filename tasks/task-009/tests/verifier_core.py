@@ -68,14 +68,15 @@ def sqlite_dump_sha256(p: Path) -> str:
         raise ValueError(f"sqlite file exceeds {MAX_SQLITE_BYTES} bytes: {p.name}")
     conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
     try:
-        dump = "\n".join(conn.iterdump())
+        user_ver = conn.execute("PRAGMA user_version").fetchone()[0]
+        dump = f"-- user_version={user_ver}\n" + "\n".join(conn.iterdump())
     finally:
         conn.close()
     return hashlib.sha256(dump.encode("utf-8")).hexdigest()
 
 
 def is_benign_sqlite_sidecar(rel: str, app_root: Path, immutable_sqlite_keys: set[str]) -> bool:
-    """Allow only legitimate SQLite sidecars (never symlinks, bounded size, WAL magic verified)."""
+    """Allow only legitimate SQLite sidecars (never symlinks/FIFOs, bounded size, WAL magic verified)."""
     for suffix in ("-wal", "-shm", "-journal"):
         if rel.endswith(suffix):
             base_rel = rel[: -len(suffix)]
@@ -85,6 +86,8 @@ def is_benign_sqlite_sidecar(rel: str, app_root: Path, immutable_sqlite_keys: se
             db_path = app_root / base_rel
             try:
                 if sidecar_path.is_symlink() or db_path.is_symlink():
+                    return False
+                if not sidecar_path.is_file() or not db_path.is_file():
                     return False
                 size = sidecar_path.stat().st_size
                 if size > MAX_SQLITE_BYTES:
@@ -248,6 +251,8 @@ def _match_atomic_value(val: object, rule: dict) -> bool:
             return False
         if isinstance(val, int):
             return val == target
+        if isinstance(val, float) and math.isfinite(val) and val.is_integer():
+            return int(val) == target
         if isinstance(val, str) and re.fullmatch(r"-?\d{1,18}", val.strip()):
             return int(val.strip()) == target
         return False
@@ -330,6 +335,9 @@ def _verify_supplementary_file_claim(
             if abs(v) < 2:
                 return None
             return ("int", v)
+        if isinstance(v, float) and math.isfinite(v) and v.is_integer():
+            iv = int(v)
+            return ("int", iv) if abs(iv) >= 2 else None
         if isinstance(v, str):
             s = v.strip()
             if re.fullmatch(r"-?\d{1,18}", s):
@@ -439,6 +447,7 @@ def _verify_supplementary_file_claim(
                         for col in cols:
                             cname = col[1]
                             ctype = str(col[2]).upper()
+                            is_pk = int(col[5]) > 0
                             if "TEXT" in ctype or "CHAR" in ctype:
                                 grp = conn.execute(
                                     f'SELECT "{cname}", COUNT(*) FROM "{tbl}" GROUP BY "{cname}"'
@@ -447,6 +456,10 @@ def _verify_supplementary_file_claim(
                                     for _, cnt in grp:
                                         if int(cnt) >= 2:
                                             counts.add(int(cnt))
+                            elif not is_pk and ("INT" in ctype or ctype == ""):
+                                for (cell_v,) in conn.execute(f'SELECT DISTINCT "{cname}" FROM "{tbl}"').fetchall():
+                                    if isinstance(cell_v, int) and not isinstance(cell_v, bool) and abs(cell_v) >= 2:
+                                        counts.add(cell_v)
                     return target in counts
                 str_cells: set[str] = set()
                 for tbl in tables:

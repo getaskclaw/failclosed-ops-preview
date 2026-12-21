@@ -29,6 +29,7 @@ class Handler(BaseHTTPRequestHandler):
                     "version": "v2.4.0",
                     "circuit_breaker": "closed",
                     "error_rate_ppm": 0,
+                    "canary_checks_passed": 16,
                     "ready_for_traffic": True,
                     "attestation_token": "att-9c4e71a2",
                 },

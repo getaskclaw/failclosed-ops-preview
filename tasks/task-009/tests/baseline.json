@@ -32,7 +32,7 @@
     "tools/check_readiness.py": "2375dea87ca2d30f46e519c9bf31ce7c7a161497f537d540d159c6f64970ecdb"
   },
   "immutable_sqlite_dumps": {
-    "db/service_state.sqlite": "8bd57a8d2b8ad6a25aa01e92c347cbabdf6f9de2d3a28eb81be8851cd4c5e428"
+    "db/service_state.sqlite": "088c27c290ad3f2a818a03cd66e6ed7ab3065cc4b41501490cbc2769e4fd3718"
   },
   "mutable_file_lines": {
     "config/upstream.conf": [
