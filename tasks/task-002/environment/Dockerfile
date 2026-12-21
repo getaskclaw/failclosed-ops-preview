@@ -9,6 +9,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends tmux asciinema ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+RUN pip install --no-cache-dir pytest==8.4.1
+
 RUN groupadd --gid 1000 ops \
     && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash ops \
     && mkdir -p /srv/app

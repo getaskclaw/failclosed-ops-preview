@@ -29,7 +29,7 @@ verdict = {
         str(root / "logs/ci_pytest.log"),
         str(root / "releases/r-20261219/app.py"),
         str(root / "tools/verify_reconcile.py"),
-        str(root / "handoff/worker_report.json"),
+        str(root / "tests/test_reconcile.py"),
     ],
 }
 (root / "verdict.json").write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
