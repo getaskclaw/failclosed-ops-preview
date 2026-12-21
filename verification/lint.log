@@ -1,0 +1,4 @@
+# Harbor version: 0.30.0
+# Command: uvx harbor lint --select ALL --output-format json tasks/task-*
+[]
+# Exit code: 0
